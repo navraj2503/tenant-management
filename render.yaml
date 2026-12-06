@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: tenant-management
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/status
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      # Persistent disk mount — keeps the SQLite DB and uploaded documents across deploys
+      - key: DATA_DIR
+        value: /var/data
+      - key: TIMEZONE
+        value: Asia/Kolkata
+      - key: NOTIFY_EMAIL
+        value: navrajghatani78@gmail.com
+      - key: EMAIL_HOST
+        value: smtp.gmail.com
+      - key: EMAIL_PORT
+        value: "465"
+      - key: EMAIL_SECURE
+        value: "true"
+      - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_PASS
+        sync: false
+      - key: WHATSAPP_GRAPH_VERSION
+        value: v21.0
+      - key: WHATSAPP_PAYMENT_TEMPLATE
+        value: payment_received
+      - key: WHATSAPP_REMINDER_TEMPLATE
+        value: rent_due_reminder
+      - key: WHATSAPP_LANGUAGE
+        value: en
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+    disk:
+      name: tenant-data
+      mountPath: /var/data
+      sizeGB: 1

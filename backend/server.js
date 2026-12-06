@@ -51,10 +51,12 @@ async function sendWhatsApp(to, templateName, components = []) {
   }
 }
 
+// Storage root — override with DATA_DIR on hosts that mount a persistent disk
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
+fs.mkdirSync(DATA_DIR, { recursive: true });
+
 // Database
-const db = new Database(
-  path.join(__dirname, "data", "rentals.db")
-);
+const db = new Database(path.join(DATA_DIR, "rentals.db"));
 
 db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
@@ -943,7 +945,7 @@ app.get("/api/reports/payments.pdf", (req, res) => {
 
 // ---------- Documents (folders + uploaded files) ----------
 
-const DOCUMENT_ROOT = path.join(__dirname, "data", "documents");
+const DOCUMENT_ROOT = path.join(DATA_DIR, "documents");
 const ALLOWED_DOC_EXT = [".pdf", ".jpg", ".jpeg", ".png"];
 const MAX_DOC_BYTES = 20 * 1024 * 1024; // 20 MB per file
 
