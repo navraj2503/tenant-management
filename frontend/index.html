@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>RentManager &middot; Property Management</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Decide the initial screen (login vs app) before the page paints.
+    (function () {
+      try {
+        document.documentElement.classList.add(
+          localStorage.getItem("rentManagerAuth") === "1" ? "auth-ok" : "auth-locked"
+        );
+      } catch (error) {
+        document.documentElement.classList.add("auth-locked");
+      }
+    })();
+  </script>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="login is-active">
+  <form id="loginForm" class="login__card">
+    <span class="login__mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5 12 3l9 7.5"/>
+        <path d="M5 9.5V21h14V9.5"/>
+        <path d="M9.5 21v-6h5v6"/>
+      </svg>
+    </span>
+    <h1>RentManager</h1>
+    <p>Sign in to manage your property.</p>
+    <div class="field">
+      <label for="loginEmail">Email id</label>
+      <input id="loginEmail" type="email" placeholder="you@example.com" autocomplete="username" required>
+    </div>
+    <div class="field">
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+    </div>
+    <div id="loginError" class="login__error hidden"></div>
+    <button type="submit" class="btn btn--primary login__submit" id="loginSubmitBtn">Login</button>
+    <p class="login__switch">Don't have an account? <button type="button" id="toCreateBtn">Create account</button></p>
+  </form>
+</div>
+
+<!-- CREATE ACCOUNT -->
+<div id="createScreen" class="login">
+  <form id="createForm" class="login__card">
+    <span class="login__mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </span>
+    <h1>Create account</h1>
+    <p>Set up the login you will use to sign in.</p>
+    <div class="field">
+      <label for="createEmail">Email id</label>
+      <input id="createEmail" type="email" placeholder="you@example.com" autocomplete="username" required>
+    </div>
+    <div class="field">
+      <label for="createPassword">Password</label>
+      <input id="createPassword" type="password" placeholder="At least 4 characters" autocomplete="new-password" required>
+    </div>
+    <div class="field">
+      <label for="createConfirm">Confirm password</label>
+      <input id="createConfirm" type="password" placeholder="Re-enter your password" autocomplete="new-password" required>
+    </div>
+    <div id="createError" class="login__error hidden"></div>
+    <button type="submit" class="btn btn--primary login__submit" id="createSubmitBtn">Create account</button>
+    <p class="login__switch">Already have an account? <button type="button" id="toLoginBtn">Login</button></p>
+  </form>
+</div>
+
+<aside class="sidebar">
+  <div class="brand">
+    <span class="brand__mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5 12 3l9 7.5"/>
+        <path d="M5 9.5V21h14V9.5"/>
+        <path d="M9.5 21v-6h5v6"/>
+      </svg>
+    </span>
+    <div class="brand__text">
+      <strong>RentManager</strong>
+      <span>Property Suite</span>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button type="button" class="nav__item is-active" data-page="dashboard" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+      </svg>
+      <span>Dashboard</span>
+    </button>
+
+    <button type="button" class="nav__item" data-page="rooms" onclick="showPage('rooms')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/>
+        <path d="M15 21V10h3a2 2 0 0 1 2 2v9"/>
+        <path d="M2 21h20"/>
+        <path d="M9 8h2"/>
+      </svg>
+      <span>Rooms</span>
+    </button>
+
+    <button type="button" class="nav__item" data-page="tenants" onclick="showPage('tenants')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="8" r="3.2"/>
+        <path d="M2.5 20a6.5 6.5 0 0 1 13 0"/>
+        <path d="M17 11.2a3 3 0 0 0 0-6"/>
+        <path d="M18 20a5.6 5.6 0 0 0-2.2-4.4"/>
+      </svg>
+      <span>Tenants</span>
+    </button>
+
+    <button type="button" class="nav__item" data-page="payments" onclick="showPage('payments')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2.5" y="6" width="19" height="13" rx="2.5"/>
+        <path d="M2.5 10.5h19"/>
+        <path d="M16.5 15h2"/>
+      </svg>
+      <span>Payments</span>
+    </button>
+
+    <button type="button" class="nav__item" data-page="meter" onclick="showPage('meter')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+        <line x1="3" y1="9" x2="21" y2="9"/>
+        <line x1="9" y1="21" x2="9" y2="9"/>
+      </svg>
+      <span>Meter Readings</span>
+    </button>
+
+    <button type="button" class="nav__item" data-page="documents" onclick="showPage('documents')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+      </svg>
+      <span>Documents</span>
+    </button>
+  </nav>
+
+  <div class="sidebar__footer">
+    <span class="dot"></span>
+    <span>System online</span>
+  </div>
+</aside>
+
+<main class="main">
+
+  <header class="topbar">
+    <div>
+      <h1 id="pageTitle">Dashboard</h1>
+      <p id="pageSubtitle">Overview of your property performance</p>
+    </div>
+    
+    <div class="controls">
+      <div class="filter-dropdown">
+        <button class="btn btn--sm btn--ghost filter-toggle" title="Visual Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <div class="filter-menu">
+          <div class="filter-item">
+            <label>Brightness</label>
+            <input type="range" id="brightnessRange" min="50" max="150" value="100">
+          </div>
+          <div class="filter-item">
+            <label>Contrast</label>
+            <input type="range" id="contrastRange" min="50" max="150" value="100">
+          </div>
+          <div class="filter-item">
+            <label>Saturation</label>
+            <input type="range" id="saturationRange" min="0" max="200" value="100">
+          </div>
+          <div class="filter-divider"></div>
+          <div class="filter-item filter-item--row">
+            <label for="muteClick">Mute Sounds</label>
+            <input type="checkbox" id="muteClick">
+          </div>
+          <div class="filter-item filter-item--row">
+            <label for="playMusic">Ambient Music</label>
+            <input type="checkbox" id="playMusic">
+          </div>
+          <div class="filter-item">
+            <label>Music Volume</label>
+            <input type="range" id="musicVolume" min="0" max="100" value="20">
+          </div>
+          <div class="filter-item">
+            <label>Sound Volume</label>
+            <input type="range" id="soundVolume" min="0" max="100" value="50">
+          </div>
+          <div class="filter-divider"></div>
+          <button class="filter-btn" id="themeToggle">
+            <span id="themeIcon">🌙</span>
+            <span id="themeText">Night Mode</span>
+          </button>
+        </div>
+      </div>
+      <button type="button" class="btn btn--sm btn--soft logout-btn" onclick="logout()" title="Sign out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+        Logout
+      </button>
+      <span class="pill"><span class="dot"></span> Live</span>
+    </div>
+  </header>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="page">
+    <div class="stats">
+      <article class="stat">
+        <span class="stat__icon stat__icon--indigo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/>
+            <path d="M17 11.2a3 3 0 0 0 0-6"/><path d="M18 20a5.6 5.6 0 0 0-2.2-4.4"/>
+          </svg>
+        </span>
+        <div class="stat__body">
+          <p>Active Tenants</p>
+          <h2 id="totalTenants">0</h2>
+        </div>
+      </article>
+
+      <article class="stat">
+        <span class="stat__icon stat__icon--violet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/>
+            <path d="M15 21V10h3a2 2 0 0 1 2 2v9"/><path d="M2 21h20"/><path d="M9 8h2"/>
+          </svg>
+        </span>
+        <div class="stat__body">
+          <p>Total Rooms</p>
+          <h2 id="totalRooms">0</h2>
+        </div>
+      </article>
+
+      <article class="stat">
+        <span class="stat__icon stat__icon--green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10.5h19"/><path d="M16.5 15h2"/>
+          </svg>
+        </span>
+        <div class="stat__body">
+          <p>Total Collected</p>
+          <h2 id="income">&#8377;0</h2>
+        </div>
+      </article>
+
+      <article class="stat">
+        <span class="stat__icon stat__icon--amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>
+          </svg>
+        </span>
+        <div class="stat__body">
+          <p>Pending Rent</p>
+          <h2 id="pending">&#8377;0</h2>
+        </div>
+      </article>
+    </div>
+
+    <article class="panel">
+      <div class="panel__head">
+        <div>
+          <h3>Occupancy</h3>
+          <p>How many units are currently rented out.</p>
+        </div>
+        <span class="panel__value" id="occupancyPercent">0%</span>
+      </div>
+      <div class="occupancy">
+        <div class="occupancy__bar"><span id="occupancyFill"></span></div>
+        <div class="occupancy__legend">
+          <span><i class="dot dot--violet"></i> Occupied <b id="occupiedCount">0</b></span>
+          <span><i class="dot dot--amber"></i> Vacant <b id="vacantCount">0</b></span>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ROOMS -->
+  <section id="rooms" class="page hidden">
+    <article class="panel">
+      <div class="panel__head">
+        <div>
+          <h3 id="roomFormTitle">Add a room</h3>
+          <p id="roomFormSubtitle">Register a new unit and set its monthly rent.</p>
+        </div>
+      </div>
+      <form id="roomForm" class="form">
+        <div class="field">
+          <label for="roomNumber">Room number</label>
+          <input id="roomNumber" placeholder="e.g. 101" required>
+        </div>
+        <div class="field">
+          <label for="roomRent">Monthly rent</label>
+          <input id="roomRent" type="number" min="0" placeholder="e.g. 12000" required>
+        </div>
+        <button type="submit" class="btn btn--primary" id="roomSubmitBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span id="roomSubmitLabel">Add Room</span>
+        </button>
+        <button type="button" class="btn btn--ghost hidden" id="roomCancelBtn">Cancel</button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel__head"><div><h3>All rooms</h3></div></div>
+      <div id="roomList" class="list"></div>
+    </article>
+  </section>
+
+  <!-- TENANTS -->
+  <section id="tenants" class="page hidden">
+    <article class="panel">
+      <div class="panel__head">
+        <div>
+          <h3 id="tenantFormTitle">Add a tenant</h3>
+          <p id="tenantFormSubtitle">Onboard a tenant and assign them to a vacant room.</p>
+        </div>
+      </div>
+      <form id="tenantForm" class="form">
+        <div class="field">
+          <label for="tenantName">Full name</label>
+          <input id="tenantName" placeholder="e.g. Rahul Sharma" required>
+        </div>
+        <div class="field">
+          <label for="tenantPhone">WhatsApp number</label>
+          <input id="tenantPhone" placeholder="e.g. 8101941018" required>
+        </div>
+        <div class="field">
+          <label for="tenantRoom">Room</label>
+          <select id="tenantRoom" required>
+            <option value="">Select room</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tenantRent">Monthly rent</label>
+          <input id="tenantRent" type="number" min="0" placeholder="e.g. 12000" required>
+        </div>
+        <div class="field">
+          <label for="tenantAdvance">Advance amount</label>
+          <input id="tenantAdvance" type="number" min="0" value="0" required>
+        </div>
+        <div class="field">
+          <label for="joiningDate">Joining date</label>
+          <input id="joiningDate" type="date" required>
+        </div>
+        <button type="submit" class="btn btn--primary" id="tenantSubmitBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span id="tenantSubmitLabel">Add Tenant</span>
+        </button>
+        <button type="button" class="btn btn--ghost hidden" id="tenantCancelBtn">Cancel</button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel__head"><div><h3>All tenants</h3></div></div>
+      <div id="tenantList" class="list"></div>
+    </article>
+  </section>
+
+  <!-- PAYMENTS -->
+  <section id="payments" class="page hidden">
+    <article class="panel">
+      <div class="panel__head">
+        <div>
+          <h3>Record a payment</h3>
+          <p>Log a rent or electricity collection against a tenant.</p>
+        </div>
+      </div>
+      <form id="paymentForm" class="form">
+        <div class="field">
+          <label for="paymentTenant">Tenant</label>
+          <select id="paymentTenant" required>
+            <option value="">Select tenant</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="paymentType">Type</label>
+          <select id="paymentType">
+            <option value="Rent">Rent</option>
+            <option value="Electricity">Electricity</option>
+            <option value="Combined">Rent + Electricity</option>
+            <option value="Advance">Advance</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="paymentAmount">Amount</label>
+          <input id="paymentAmount" type="number" min="0.01" step="0.01" placeholder="e.g. 12000" required>
+        </div>
+        <div class="field" style="flex-direction: row; align-items: center; gap: 8px;">
+          <input type="checkbox" id="sendWhatsAppPayment" style="width: auto; min-width: auto;">
+          <label for="sendWhatsAppPayment">Send WhatsApp update</label>
+        </div>
+        <div class="field">
+          <label for="paymentDate">Payment date</label>
+          <input id="paymentDate" type="date" required>
+        </div>
+        <div class="field">
+          <label for="paymentMonth">Payment for month</label>
+          <input id="paymentMonth" type="month">
+        </div>
+        <div class="field">
+          <label for="paymentNote">Notes <span>(optional)</span></label>
+          <input id="paymentNote" placeholder="e.g. Paid via UPI">
+        </div>
+        <button type="submit" class="btn btn--primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Save Payment
+        </button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel__head">
+        <div>
+          <h3>Payment history</h3>
+          <p>Download a room-wise PDF report of collections.</p>
+        </div>
+        <div class="export">
+          <select id="exportType" title="Filter the report by payment type">
+            <option value="All">All types</option>
+            <option value="Rent">Rent</option>
+            <option value="Electricity">Electricity</option>
+            <option value="Combined">Rent + Electricity</option>
+            <option value="Advance">Advance</option>
+          </select>
+          <button type="button" class="btn btn--sm btn--primary" id="exportPdfBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            Download PDF
+          </button>
+        </div>
+      </div>
+      <div id="paymentList" class="list"></div>
+    </article>
+  </section>
+
+  <!-- METER READINGS -->
+  <section id="meter" class="page hidden">
+    <article class="panel">
+      <div class="panel__head">
+        <div>
+          <h3 id="meterFormTitle">Record Meter Reading</h3>
+          <p id="meterFormSubtitle">Enter the current meter reading to calculate the electricity bill.</p>
+        </div>
+      </div>
+      <form id="meterForm" class="form">
+        <div class="field">
+          <label for="meterTenant">Tenant</label>
+          <select id="meterTenant" required>
+            <option value="">Select tenant</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="readingMonth">Reading Month</label>
+          <input id="readingMonth" type="month" required>
+        </div>
+        <div class="field">
+          <label for="currentReading">Current Reading</label>
+          <input id="currentReading" type="number" step="0.01" placeholder="e.g. 450.5" required>
+        </div>
+        <div class="field">
+          <label for="ratePerUnit">Rate per Unit</label>
+          <input id="ratePerUnit" type="number" step="0.01" value="10.00" required>
+        </div>
+        <button type="submit" class="btn btn--primary" id="meterSubmitBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span id="meterSubmitLabel">Save Reading</span>
+        </button>
+        <button type="button" class="btn btn--ghost hidden" id="meterCancelBtn">Cancel</button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel__head"><div><h3>Reading History</h3></div></div>
+      <div id="meterList" class="list"></div>
+    </article>
+  </section>
+
+  <section id="documents" class="page hidden">
+    <article class="panel">
+      <div class="panel__head">
+        <div>
+          <h3>Tenant Documents</h3>
+          <p>Pick a tenant or room, then create folders and keep their documents in one place.</p>
+        </div>
+      </div>
+      <div class="form">
+        <div class="field">
+          <label for="docsOwnerSelect">Tenant / Room</label>
+          <select id="docsOwnerSelect">
+            <option value="">Select tenant or room</option>
+          </select>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel" id="documentsPanel" style="display:none;">
+      <div class="panel__head">
+        <div>
+          <h3 id="pageDocsTitle">Documents</h3>
+          <p id="pageDocsSubtitle">Organise this record's documents into folders.</p>
+        </div>
+        <div class="docs__toolbar-actions">
+          <button type="button" class="btn btn--sm btn--soft" id="pageDocsAddFolderBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v4M10 13h4"/></svg>
+            Add Folder
+          </button>
+          <button type="button" class="btn btn--sm btn--primary" id="pageDocsUploadBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/><path d="M5 21h14"/></svg>
+            Upload File
+          </button>
+        </div>
+      </div>
+      <nav id="pageDocsBreadcrumb" class="breadcrumb" style="margin-top:16px;"></nav>
+      <div id="pageDocsBody" class="docs__body"></div>
+    </article>
+  </section>
+
+</main>
+
+<!-- DOCUMENTS (folders + files) -->
+<div id="docsModal" class="modal hidden" aria-hidden="true">
+  <div class="modal__backdrop" onclick="closeDocuments()"></div>
+  <div class="modal__panel modal__panel--docs" role="dialog" aria-modal="true" aria-labelledby="docsTitle">
+    <header class="modal__head">
+      <div>
+        <h3 id="docsTitle">Documents</h3>
+        <p id="docsSubtitle">Create folders and keep every document organised.</p>
+      </div>
+      <button type="button" class="modal__close" title="Close" onclick="closeDocuments()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </header>
+
+    <div class="docs__toolbar">
+      <nav id="docsBreadcrumb" class="breadcrumb" aria-label="Folder path"></nav>
+      <div class="docs__toolbar-actions">
+        <button type="button" class="btn btn--sm btn--soft" id="docsAddFolderBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v4M10 13h4"/></svg>
+          Add Folder
+        </button>
+        <button type="button" class="btn btn--sm btn--primary" id="docsUploadBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/><path d="M5 21h14"/></svg>
+          Upload File
+        </button>
+      </div>
+    </div>
+
+    <div id="docsBody" class="docs__body"></div>
+
+    <input type="file" id="docsFileInput" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple hidden>
+    <input type="file" id="docsReplaceInput" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" hidden>
+  </div>
+</div>
+
+<!-- NAME DIALOG -->
+<div id="nameModal" class="modal hidden" aria-hidden="true">
+  <div class="modal__backdrop" onclick="closeNameDialog()"></div>
+  <div class="modal__panel modal__panel--slim" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
+    <h3 id="nameModalTitle">Name</h3>
+    <input id="nameModalInput" type="text" maxlength="180" placeholder="Enter a name">
+    <div class="modal__footer">
+      <button type="button" class="btn btn--sm btn--ghost" onclick="closeNameDialog()">Cancel</button>
+      <button type="button" class="btn btn--sm btn--primary" onclick="submitNameDialog()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- FILE PREVIEW -->
+<div id="previewModal" class="modal hidden" aria-hidden="true">
+  <div class="modal__backdrop" onclick="closePreview()"></div>
+  <div class="modal__panel modal__panel--preview" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <header class="modal__head">
+      <div>
+        <h3 id="previewTitle">Preview</h3>
+        <p id="previewSubtitle"></p>
+      </div>
+      <button type="button" class="modal__close" title="Close" onclick="closePreview()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </header>
+    <div id="previewBody" class="preview__body"></div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
